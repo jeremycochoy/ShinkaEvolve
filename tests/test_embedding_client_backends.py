@@ -28,6 +28,16 @@ def test_get_async_client_embed_dynamic_openrouter(monkeypatch):
     assert "openrouter.ai" in str(client.base_url)
 
 
+def test_get_client_embed_openrouter_base_url_comes_from_the_environment(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-openrouter-key")
+    monkeypatch.setenv("OPENROUTER_BASE_URL", "http://127.0.0.1:8790/openrouter")
+
+    for getter in (get_client_embed, get_async_client_embed):
+        client, model_name = getter("openrouter/qwen/qwen3-coder")
+        assert model_name == "qwen/qwen3-coder"
+        assert str(client.base_url) == "http://127.0.0.1:8790/openrouter/"
+
+
 def test_get_client_embed_local_openai_inline_url(monkeypatch):
     monkeypatch.delenv("LOCAL_OPENAI_API_KEY", raising=False)
 

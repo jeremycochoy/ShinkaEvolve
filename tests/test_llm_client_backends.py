@@ -26,6 +26,41 @@ def test_get_client_llm_dynamic_openrouter(monkeypatch):
     assert "openrouter.ai" in str(client.base_url)
 
 
+@pytest.mark.parametrize(
+    ("model_name", "provider", "key_variable", "url_variable", "default_url"),
+    [
+        (
+            "openrouter/qwen/qwen3-coder",
+            "openrouter",
+            "OPENROUTER_API_KEY",
+            "OPENROUTER_BASE_URL",
+            "https://openrouter.ai/api/v1/",
+        ),
+        (
+            "deepseek-reasoner",
+            "deepseek",
+            "DEEPSEEK_API_KEY",
+            "DEEPSEEK_BASE_URL",
+            "https://api.deepseek.com",
+        ),
+    ],
+)
+def test_get_client_llm_base_url_comes_from_the_environment(
+    monkeypatch, model_name, provider, key_variable, url_variable, default_url
+):
+    monkeypatch.setenv(key_variable, "test-key")
+    monkeypatch.delenv(url_variable, raising=False)
+    client, _, resolved_provider = get_client_llm(model_name)
+    assert resolved_provider == provider
+    assert str(client.base_url) == default_url
+
+    monkeypatch.setenv(url_variable, "http://127.0.0.1:8790/route")
+    for getter in (get_client_llm, get_async_client_llm):
+        client, _, resolved_provider = getter(model_name)
+        assert resolved_provider == provider
+        assert str(client.base_url) == "http://127.0.0.1:8790/route/"
+
+
 def test_get_client_llm_local_openai_inline_url(monkeypatch):
     monkeypatch.delenv("LOCAL_OPENAI_API_KEY", raising=False)
     client, model_name, provider = get_client_llm(

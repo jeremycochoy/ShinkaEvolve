@@ -94,6 +94,11 @@ Azure v1 LLM calls do not require `AZURE_API_VERSION`. Azure embedding models
 still use the versioned Azure API client and additionally require, for example,
 `AZURE_API_VERSION=2024-02-01`.
 
+To send the OpenRouter, DeepSeek or OpenAI calls through a proxy, set
+`OPENROUTER_BASE_URL`, `DEEPSEEK_BASE_URL` or `OPENAI_BASE_URL`. The model names
+stay the same, thus each request keeps the parameters of its provider, for
+example the reasoning effort.
+
 ### Verify installation
 
 ```bash

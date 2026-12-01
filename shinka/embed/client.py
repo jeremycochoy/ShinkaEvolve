@@ -100,7 +100,7 @@ def get_client_embed(model_name: str) -> Tuple[Any, str]:
     elif provider == "openrouter":
         client = openai.OpenAI(
             api_key=os.environ["OPENROUTER_API_KEY"],
-            base_url="https://openrouter.ai/api/v1",
+            base_url=os.getenv("OPENROUTER_BASE_URL") or "https://openrouter.ai/api/v1",
             timeout=TIMEOUT,
         )
     elif provider == "local_openai":
@@ -134,7 +134,7 @@ def get_async_client_embed(model_name: str) -> Tuple[Any, str]:
     elif provider == "openrouter":
         client = openai.AsyncOpenAI(
             api_key=os.environ["OPENROUTER_API_KEY"],
-            base_url="https://openrouter.ai/api/v1",
+            base_url=os.getenv("OPENROUTER_BASE_URL") or "https://openrouter.ai/api/v1",
             timeout=TIMEOUT,
         )
     elif provider == "local_openai":

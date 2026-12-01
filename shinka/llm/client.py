@@ -241,7 +241,8 @@ def _constructor_configuration(
     if provider == "deepseek":
         return (
             _openai_constructor_kwargs(
-                os.environ["DEEPSEEK_API_KEY"], "https://api.deepseek.com"
+                os.environ["DEEPSEEK_API_KEY"],
+                os.getenv("DEEPSEEK_BASE_URL") or "https://api.deepseek.com",
             ),
             True,
         )
@@ -271,7 +272,8 @@ def _constructor_configuration(
     if provider == "openrouter":
         return (
             _openai_constructor_kwargs(
-                os.environ["OPENROUTER_API_KEY"], "https://openrouter.ai/api/v1"
+                os.environ["OPENROUTER_API_KEY"],
+                os.getenv("OPENROUTER_BASE_URL") or "https://openrouter.ai/api/v1",
             ),
             True,
         )
