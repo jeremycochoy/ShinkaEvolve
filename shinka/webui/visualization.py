@@ -1717,7 +1717,12 @@ def create_handler_factory(search_root):
     return handler_factory
 
 
-def start_server(port: int, search_root: str, db_path: Optional[str] = None):
+def start_server(
+    port: int,
+    search_root: str,
+    db_path: Optional[str] = None,
+    host: str = "127.0.0.1",
+):
     """Start the HTTP server."""
     # Change to the webui directory inside the shinka package to serve static files
     webui_dir = os.path.dirname(__file__)
@@ -1737,8 +1742,8 @@ def start_server(port: int, search_root: str, db_path: Optional[str] = None):
     class ReusableTCPServer(socketserver.TCPServer):
         allow_reuse_address = True
 
-    with ReusableTCPServer(("", port), handler_factory) as httpd:
-        msg = f"\n[*] Serving http://0.0.0.0:{port}  (Ctrl+C to stop)"
+    with ReusableTCPServer((host, port), handler_factory) as httpd:
+        msg = f"\n[*] Serving http://{host}:{port}  (Ctrl+C to stop)"
         print(msg)
         httpd.serve_forever()
 
@@ -1762,6 +1767,14 @@ def main():
         type=int,
         default=DEFAULT_PORT,
         help="Port to listen on (default: 8000).",
+    )
+    parser.add_argument(
+        "--host",
+        default="127.0.0.1",
+        help=(
+            "Address to listen on (default: 127.0.0.1, this machine only). "
+            "Use 0.0.0.0 to serve every network of the machine."
+        ),
     )
     parser.add_argument(
         "--open",
@@ -1789,7 +1802,7 @@ def main():
     # Kick off the HTTP server in a daemon thread.
     server_thread = threading.Thread(
         target=start_server,
-        args=(args.port, search_root, args.db),
+        args=(args.port, search_root, args.db, args.host),
         daemon=True,
     )
     server_thread.start()
